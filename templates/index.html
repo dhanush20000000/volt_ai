@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoltAI | Smart Energy Optimization</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="showTab('dashboard')">Dashboard</button>
+            <button class="tab-btn" onclick="showTab('comparison')">Compare Models</button>
+            <button class="tab-btn" onclick="showTab('history')">History</button>
+            <button class="tab-btn" onclick="showTab('explain')">Explainability</button>
+        </nav>
+
+        <header>
+            <h1>VoltAI</h1>
+            <div id="connection-status" class="badge badge-eco">● AI Core Connected</div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <div id="dashboard-tab" class="tab-content active">
+            <div class="dashboard-grid">
+                <div class="card span-4">
+                    <div class="stat-label">Avg Daily Consumption</div>
+                    <div class="stat-value" id="avg-daily">0.00</div>
+                    <div class="stat-label">kWh/Day</div>
+                </div>
+                <div class="card span-8">
+                    <h3>Predict & Optimize</h3>
+                    <div class="prediction-form" style="flex-direction: row; align-items: flex-end;">
+                        <div class="form-group" style="flex: 1;">
+                            <label>Temperature (°C)</label>
+                            <input type="number" id="input-temp" value="30">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>Hour (0-23)</label>
+                            <input type="number" id="input-hour" value="19">
+                        </div>
+                        <button id="btn-predict" style="height: 45px;">Analyze</button>
+                    </div>
+                </div>
+                <div class="card span-12" id="prediction-card" style="display: none;">
+                    <div id="prediction-output">
+                        <div style="display: flex; gap: 2rem;">
+                            <div>
+                                <div class="stat-label">Predicted Load</div>
+                                <div class="stat-value" id="pred-val">0.00 kWh</div>
+                            </div>
+                            <div>
+                                <div class="stat-label">Usage Level</div>
+                                <div id="usage-badge" class="badge" style="font-size: 1.2rem; margin-top: 0.5rem;">ECO</div>
+                            </div>
+                            <div>
+                                <div class="stat-label">AI Confidence</div>
+                                <div class="stat-value" id="pred-conf" style="color: var(--accent-color);">0%</div>
+                            </div>
+                        </div>
+                        <div id="recommendations-list" style="margin-top: 1rem;"></div>
+                    </div>
+                </div>
+                <div class="card span-12">
+                    <h3>30-Day Trend</h3>
+                    <div class="chart-container"><canvas id="usageChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMPARISON -->
+        <div id="comparison-tab" class="tab-content">
+            <div class="dashboard-grid">
+                <div id="comparison-cards" class="span-12" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem;"></div>
+                <div class="card span-6">
+                    <h3>Radar Comparison</h3>
+                    <div class="chart-container"><canvas id="radarChartComparison"></canvas></div>
+                </div>
+                <div class="card span-6">
+                    <h3>Metric Distribution</h3>
+                    <div class="chart-container"><canvas id="barChartComparison"></canvas></div>
+                </div>
+                <div class="card span-12">
+                    <div class="table-container">
+                        <table id="comparison-table">
+                            <thead><tr><th>MODEL</th><th>ACCURACY</th><th>PRECISION</th><th>RECALL</th><th>F1</th><th>STATUS</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card span-6">
+                    <h3>Heatmap of Metrics</h3>
+                    <div class="chart-container" style="height: auto; text-align: center;">
+                        <img src="{{ url_for('static', filename='img/metrics_heatmap.png') }}" alt="Metrics Heatmap" style="max-width: 100%; height: auto; border-radius: 10px;">
+                    </div>
+                </div>
+                <div class="card span-6">
+                    <h3>Confusion Matrix (XGBoost)</h3>
+                    <div class="chart-container" style="height: auto; text-align: center;">
+                        <img src="{{ url_for('static', filename='img/confusion_matrix.png') }}" alt="Confusion Matrix" style="max-width: 100%; height: auto; border-radius: 10px;">
+                    </div>
+                </div>
+                <div class="card span-6">
+                    <h3>Feature Importance Plot</h3>
+                    <div class="chart-container" style="height: auto; text-align: center;">
+                        <img src="{{ url_for('static', filename='img/feature_importance.png') }}" alt="Feature Importance" style="max-width: 100%; height: auto; border-radius: 10px;">
+                    </div>
+                </div>
+                <div class="card span-6">
+                    <h3>Decision Tree Diagram</h3>
+                    <div class="chart-container" style="height: auto; overflow-x: auto; text-align: center;">
+                        <img src="{{ url_for('static', filename='img/decision_tree.png') }}" alt="Decision Tree Diagram" style="max-width: 100%; height: auto; min-width: 500px; border-radius: 10px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTORY -->
+        <div id="history-tab" class="tab-content">
+            <div class="dashboard-grid">
+                <div class="card span-8">
+                    <h3>Confidence Over Time</h3>
+                    <div class="chart-container"><canvas id="confidenceChart"></canvas></div>
+                </div>
+                <div class="card span-4">
+                    <h3>Demand Distribution</h3>
+                    <div class="chart-container"><canvas id="demandPieChart"></canvas></div>
+                </div>
+                <div class="card span-12">
+                    <div class="table-container">
+                        <table id="history-table">
+                            <thead><tr><th>TIME</th><th>PREDICTION</th><th>CONFIDENCE</th><th>MODEL</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXPLAINABILITY -->
+        <div id="explain-tab" class="tab-content">
+            <div class="dashboard-grid">
+                <div class="card span-12 comp-card" style="background: rgba(112, 0, 255, 0.05);">
+                    <h4>📝 Plain English Explanation</h4>
+                    <p id="plain-explanation" style="font-size: 1.1rem; line-height: 1.6;">Run a prediction to see how AI arrived at the conclusion.</p>
+                </div>
+                <div class="card span-12">
+                    <h3>Feature Importance — What Drives Load?</h3>
+                    <div class="chart-container" style="height: auto; text-align: center;">
+                        <img src="{{ url_for('static', filename='img/feature_importance.png') }}" alt="Feature Importance Plot" style="max-width: 100%; height: auto; border-radius: 10px;">
+                    </div>
+                </div>
+                <div class="card span-12">
+                    <h3>Why this prediction? (Local Impact)</h3>
+                    <div id="local-explain-cards" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1rem;"></div>
+                </div>
+                <div class="card span-12">
+                    <h3>SHAP-Style Feature Contributions</h3>
+                    <div class="chart-container"><canvas id="shapChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
